@@ -1,0 +1,114 @@
+// Essai technique (jetable) : clavier et accents, longue liste, fichier Drive lié.
+import { Button, LineEdit, ListView } from "std-widgets.slint";
+
+export struct Ligne {
+    quand: string,
+    note: string,
+}
+
+export component Essai inherits Window {
+    title: "Horodate — essai";
+    background: #fafafa;
+
+    in property <string> horloge;
+    in property <string> etat;
+    in property <string> fichier-lie;
+    in property <[Ligne]> lignes;
+
+    callback ajouter(string);
+    callback lier-fichier();
+    callback reecrire();
+    callback exporter();
+    callback apres-choix(string, int);
+
+    // Barre du haut : indigo, comme TimeStamp avant la 0.5.1.
+    Rectangle {
+        x: 0; y: 0;
+        width: root.width;
+        height: root.safe-area-insets.top + 56px;
+        background: #3f51b5;
+    }
+
+    VerticalLayout {
+        padding-top: root.safe-area-insets.top;
+        padding-bottom: max(root.safe-area-insets.bottom, root.virtual-keyboard-size.height);
+        spacing: 0;
+
+        HorizontalLayout {
+            height: 56px;
+            padding-left: 16px;
+            Text {
+                text: "Horodate — essai";
+                color: white;
+                font-size: 20px;
+                vertical-alignment: center;
+            }
+        }
+
+        Text {
+            text: root.horloge;
+            font-size: 26px;
+            horizontal-alignment: center;
+            height: 52px;
+            vertical-alignment: center;
+            color: #212121;
+        }
+
+        HorizontalLayout {
+            padding: 8px;
+            spacing: 8px;
+            note := LineEdit {
+                placeholder-text: "Note (essaie é, à, ñ, ç)";
+                accepted(t) => { root.ajouter(t); self.text = ""; }
+            }
+            Button {
+                text: "Ajouter";
+                clicked => { root.ajouter(note.text); note.text = ""; }
+            }
+        }
+
+        HorizontalLayout {
+            padding-left: 8px;
+            padding-right: 8px;
+            spacing: 8px;
+            Button { text: "Lier un fichier"; clicked => { root.lier-fichier(); } }
+            Button { text: "Réécrire"; clicked => { root.reecrire(); } }
+            Button { text: "Exporter"; clicked => { root.exporter(); } }
+        }
+
+        Text {
+            text: root.fichier-lie;
+            wrap: word-wrap;
+            font-size: 12px;
+            color: #616161;
+            horizontal-alignment: center;
+        }
+        Text {
+            text: root.etat;
+            wrap: word-wrap;
+            font-size: 13px;
+            color: #303f9f;
+            horizontal-alignment: center;
+        }
+
+        ListView {
+            vertical-stretch: 1;
+            for ligne in root.lignes: Rectangle {
+                height: 72px;
+                VerticalLayout {
+                    padding-left: 16px;
+                    padding-right: 16px;
+                    padding-top: 10px;
+                    padding-bottom: 6px;
+                    Text { text: ligne.quand; font-weight: 700; font-size: 17px; color: #212121; }
+                    Text { text: ligne.note; font-size: 15px; color: #212121; }
+                }
+                Rectangle {
+                    y: parent.height - 1px;
+                    height: 1px;
+                    background: #e0e0e0;
+                }
+            }
+        }
+    }
+}
